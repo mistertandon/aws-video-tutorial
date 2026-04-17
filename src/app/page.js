@@ -6,34 +6,20 @@ import videojs from 'video.js';
 import 'video.js/dist/video-js.css';
 import 'videojs-markers/dist/videojs.markers.css';
 import 'videojs-markers';
-import { marked } from 'marked';
 
 // Sample comments data - in real app this would come from an API
 // API provides time as string in 'HH:MM:SS' format
-// Text supports markdown formatting
+// Text supports HTML formatting
 const initialComments = [
-  { id: 1, text: "**Introduction** to the API concept\n- What is an API?\n- Why use APIs?", time: "00:00:30" },
-  { id: 2, text: "Setting up the *database connection*\nUsing `mongoose.connect()`", time: "00:02:05" },
-  { id: 3, text: "Creating the first endpoint\n```js\napp.get('/api/data')\n```", time: "00:07:30" },
+  { id: 1, text: "<strong>Introduction</strong> to the API concept<ul><li>What is an API?</li><li>Why use APIs?</li></ul>", time: "00:00:30" },
+  { id: 2, text: "Setting up the <em>database connection</em><br>Using <code>mongoose.connect()</code>", time: "00:02:05" },
+  { id: 3, text: "Creating the first endpoint<pre><code>app.get('/api/data')</code></pre>", time: "00:07:30" },
 ];
 
 export default function Home() {
   const videoRef = useRef(null);
   const playerRef = useRef(null);
   const [comments, setComments] = useState(initialComments);
-
-  // Configure marked options
-  useEffect(() => {
-    marked.setOptions({
-      breaks: true,
-      gfm: true,
-    });
-  }, []);
-
-  // Parse markdown to HTML
-  const parseMarkdown = (markdown) => {
-    return marked.parse(markdown);
-  };
 
   // Convert HH:MM:SS string to seconds (for video.js API)
   const timeStringToSeconds = (timeStr) => {
@@ -63,32 +49,28 @@ export default function Home() {
         }))
       );
 
-      // Inject parsed markdown HTML into tooltips and set width to match player
+      // Set up tooltip width
       setTimeout(() => {
         const playerElement = player.el();
         const playerWidth = playerElement.offsetWidth;
         const markers = playerElement.querySelectorAll('.vjs-marker');
 
-        markers.forEach((markerEl, index) => {
-          const tooltipOuter = markerEl.querySelector('.vjs-tip');
-          const tooltipInner = markerEl.querySelector('.vjs-tip-inner');
+        markers.forEach((markerEl) => {
+          const setupTooltipWidth = () => {
+            const tooltipOuter = markerEl.querySelector('.vjs-tip');
+            if (tooltipOuter) {
+              const markerRect = markerEl.getBoundingClientRect();
+              const playerRect = playerElement.getBoundingClientRect();
+              const markerOffsetFromLeft = markerRect.left - playerRect.left;
 
-          if (tooltipOuter) {
-            // Calculate marker position from left edge of player
-            const markerRect = markerEl.getBoundingClientRect();
-            const playerRect = playerElement.getBoundingClientRect();
-            const markerOffsetFromLeft = markerRect.left - playerRect.left;
+              tooltipOuter.style.width = `${playerWidth}px`;
+              tooltipOuter.style.left = `-${markerOffsetFromLeft}px`;
+              tooltipOuter.style.marginLeft = '0';
+            }
+          };
 
-            // Set tooltip width to player width and position from left edge
-            tooltipOuter.style.width = `${playerWidth}px`;
-            tooltipOuter.style.left = `-${markerOffsetFromLeft}px`;
-            tooltipOuter.style.marginLeft = '0';
-          }
-
-          if (tooltipInner && commentsList[index]) {
-            const htmlContent = parseMarkdown(commentsList[index].text);
-            tooltipInner.innerHTML = htmlContent;
-          }
+          setupTooltipWidth();
+          markerEl.addEventListener('mouseenter', setupTooltipWidth);
         });
       }, 100);
     }
@@ -157,32 +139,28 @@ export default function Home() {
       })),
     });
 
-    // Inject parsed markdown HTML into tooltips and set width to match player
+    // Set up tooltip width to match player width
     setTimeout(() => {
       const playerElement = player.el();
       const playerWidth = playerElement.offsetWidth;
       const markers = playerElement.querySelectorAll('.vjs-marker');
-      console.log('playerWidth:', playerWidth);
-      markers.forEach((markerEl, index) => {
-        const tooltipOuter = markerEl.querySelector('.vjs-tip');
-        const tooltipInner = markerEl.querySelector('.vjs-tip-inner');
 
-        if (tooltipOuter) {
-          // Calculate marker position from left edge of player
-          const markerRect = markerEl.getBoundingClientRect();
-          const playerRect = playerElement.getBoundingClientRect();
-          const markerOffsetFromLeft = markerRect.left - playerRect.left;
+      markers.forEach((markerEl) => {
+        const setupTooltipWidth = () => {
+          const tooltipOuter = markerEl.querySelector('.vjs-tip');
+          if (tooltipOuter) {
+            const markerRect = markerEl.getBoundingClientRect();
+            const playerRect = playerElement.getBoundingClientRect();
+            const markerOffsetFromLeft = markerRect.left - playerRect.left;
 
-          // Set tooltip width to player width and position from left edge
-          tooltipOuter.style.width = `${playerWidth}px`;
-          tooltipOuter.style.left = `-${markerOffsetFromLeft}px`;
-          tooltipOuter.style.marginLeft = '0';
-        }
+            tooltipOuter.style.width = `${playerWidth}px`;
+            tooltipOuter.style.left = `-${markerOffsetFromLeft}px`;
+            tooltipOuter.style.marginLeft = '0';
+          }
+        };
 
-        if (tooltipInner && comments[index]) {
-          const htmlContent = parseMarkdown(comments[index].text);
-          tooltipInner.innerHTML = htmlContent;
-        }
+        setupTooltipWidth();
+        markerEl.addEventListener('mouseenter', setupTooltipWidth);
       });
     }, 100);
 
@@ -237,7 +215,7 @@ export default function Home() {
                   <div
                     className={styles.commentText}
                     onClick={() => handleCommentClick(comment.time)}
-                    dangerouslySetInnerHTML={{ __html: parseMarkdown(comment.text) }}
+                    dangerouslySetInnerHTML={{ __html: comment.text }}
                   />
                 </div>
               ))}

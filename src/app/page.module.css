@@ -84,14 +84,15 @@
 .player :global(.vjs-tip .vjs-tip-inner) {
   width: 100% !important;
   max-width: 100% !important;
+  text-align: left !important;
 }
 
-.player :global(.vjs-tip-inner) {
+/* .player :global(.vjs-tip-inner) {
   width: 100% !important;
   max-width: 100% !important;
-}
+} */
 
-/* Markdown content styling in tooltips */
+/* HTML content styling in tooltips */
 .player :global(.vjs-tip p) {
   margin: 0 0 8px 0 !important;
 }
@@ -213,7 +214,7 @@
   color: #ff5722;
 }
 
-/* Markdown content styling in comments */
+/* HTML content styling in comments */
 .commentText :global(p) {
   margin: 0;
   line-height: 1.5;
