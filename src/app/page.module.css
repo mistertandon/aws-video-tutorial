@@ -33,7 +33,7 @@
   margin: 20px 20px;
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: flex-start;
 
 }
 
@@ -82,7 +82,7 @@
 }
 
 .player :global(.vjs-tip .vjs-tip-inner) {
-  width: 100% !important;
+  width: auto !important;
   max-width: 100% !important;
   text-align: left !important;
 }
@@ -161,7 +161,7 @@
 }
 
 .commentsHelp {
-  margin: 0 0 16px 0;
+  margin: 0;
   font-size: 0.85rem;
   color: var(--text-secondary);
 }
@@ -174,8 +174,9 @@
 
 .commentItem {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   padding: 10px;
   background-color: var(--background);
   border-radius: 6px;
@@ -186,32 +187,36 @@
   background-color: var(--button-secondary-hover);
 }
 
-.timeInput {
-  width: 80px;
-  padding: 6px 8px;
-  font-family: var(--font-geist-mono);
-  font-size: 0.9rem;
-  text-align: center;
-  border: 1px solid var(--button-secondary-border);
-  border-radius: 4px;
-  background-color: var(--foreground);
-  color: var(--text-primary);
+.commentRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.timeInput:focus {
-  outline: none;
-  border-color: #ff5722;
+.commentIndex {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.timestamp {
+  font-family: var(--font-geist-mono);
+  font-size: 0.9rem;
+  color: #ff5722;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.timestamp:hover {
+  color: #e64a19;
+  text-decoration: underline;
 }
 
 .commentText {
-  flex: 1;
   font-size: 0.95rem;
   color: var(--text-primary);
-  cursor: pointer;
-}
-
-.commentText:hover {
-  color: #ff5722;
+  text-align: left;
+  width: 100%;
 }
 
 /* HTML content styling in comments */

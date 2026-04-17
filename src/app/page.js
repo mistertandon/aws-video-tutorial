@@ -197,24 +197,25 @@ export default function Home() {
           <div className={styles.comments}>
             <h3 className={styles.commentsHeader}>Comments & Timestamps</h3>
             <p className={styles.commentsHelp}>
-              Edit timestamps (HH:MM:SS) to reposition markers. Click a comment to jump to that time.
+              Click on a timestamp to jump to that point in the video.
             </p>
             <div className={styles.commentsList}>
-              {comments.map((comment) => (
+              {comments.map((comment, index) => (
                 <div
                   key={comment.id}
                   className={styles.commentItem}
                 >
-                  <input
-                    type="text"
-                    className={styles.timeInput}
-                    value={comment.time}
-                    onChange={(e) => handleTimeChange(comment.id, e.target.value)}
-                    onClick={(e) => e.stopPropagation()}
-                  />
+                  <div className={styles.commentRow}>
+                    <span className={styles.commentIndex}>{index + 1}.</span>
+                    <span
+                      className={styles.timestamp}
+                      onClick={() => handleCommentClick(comment.time)}
+                    >
+                      {comment.time}
+                    </span>
+                  </div>
                   <div
                     className={styles.commentText}
-                    onClick={() => handleCommentClick(comment.time)}
                     dangerouslySetInnerHTML={{ __html: comment.text }}
                   />
                 </div>
