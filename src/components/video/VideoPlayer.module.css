@@ -1,0 +1,97 @@
+.playerWrapper {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+.playerWrapper :global(.video-js) {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-width: 1300px;
+  height: 100%;
+}
+
+.playerWrapper :global(.vjs-control-bar) {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+.playerWrapper :global(.vjs-big-play-button) {
+  font-size: 3em;
+}
+
+.playerWrapper :global(.vjs-tip) {
+  width: 100% !important;
+  min-height: 50px !important;
+  height: auto !important;
+  bottom: 30px !important;
+  padding: 10px 12px !important;
+  font-size: 1rem !important;
+  line-height: 1.5 !important;
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  margin-left: 0px !important;
+  left: 20px !important;
+}
+
+.playerWrapper :global(.vjs-tip .vjs-tip-inner) {
+  width: auto !important;
+  max-width: 100% !important;
+  text-align: left !important;
+}
+
+.playerWrapper :global(.vjs-tip p) {
+  margin: 0 0 8px 0 !important;
+}
+
+.playerWrapper :global(.vjs-tip p:last-child) {
+  margin-bottom: 0 !important;
+}
+
+.playerWrapper :global(.vjs-tip strong) {
+  font-weight: 600 !important;
+}
+
+.playerWrapper :global(.vjs-tip em) {
+  font-style: italic !important;
+}
+
+.playerWrapper :global(.vjs-tip code) {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  padding: 2px 4px !important;
+  border-radius: 3px !important;
+  font-family: monospace !important;
+  font-size: 0.9em !important;
+}
+
+.playerWrapper :global(.vjs-tip pre) {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  padding: 8px !important;
+  border-radius: 4px !important;
+  overflow-x: auto !important;
+  margin: 4px 0 !important;
+}
+
+.playerWrapper :global(.vjs-tip pre code) {
+  background-color: transparent !important;
+  padding: 0 !important;
+}
+
+.playerWrapper :global(.vjs-tip ul),
+.playerWrapper :global(.vjs-tip ol) {
+  margin: 4px 0 !important;
+  padding-left: 20px !important;
+}
+
+.playerWrapper :global(.vjs-tip li) {
+  margin: 2px 0 !important;
+  text-align: left !important;
+}
+
+.playerWrapper :global(.vjs-tip a) {
+  color: #ff9800 !important;
+  text-decoration: underline !important;
+}

@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node scripts/patch-videojs-markers.js:*)"
+    ]
+  }
+}
