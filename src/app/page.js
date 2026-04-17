@@ -6,14 +6,15 @@ import videojs from 'video.js';
 import 'video.js/dist/video-js.css';
 import 'videojs-markers/dist/videojs.markers.css';
 import 'videojs-markers';
+import { marked } from 'marked';
 
 // Sample comments data - in real app this would come from an API
+// API provides time as string in 'HH:MM:SS' format
+// Text supports markdown formatting
 const initialComments = [
-  { id: 1, text: "Introduction to the API concept", time: 10 },
-  { id: 2, text: "Setting up the database connection", time: 45 },
-  { id: 3, text: "Creating the first endpoint", time: 120 },
-  { id: 4, text: "Error handling explained", time: 200 },
-  { id: 5, text: "Testing the API", time: 300 },
+  { id: 1, text: "**Introduction** to the API concept\n- What is an API?\n- Why use APIs?", time: "00:00:30" },
+  { id: 2, text: "Setting up the *database connection*\nUsing `mongoose.connect()`", time: "00:02:05" },
+  { id: 3, text: "Creating the first endpoint\n```js\napp.get('/api/data')\n```", time: "00:07:30" },
 ];
 
 export default function Home() {
@@ -21,17 +22,29 @@ export default function Home() {
   const playerRef = useRef(null);
   const [comments, setComments] = useState(initialComments);
 
-  // Format seconds to MM:SS
-  const formatTime = (seconds) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.floor(seconds % 60);
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  // Configure marked options
+  useEffect(() => {
+    marked.setOptions({
+      breaks: true,
+      gfm: true,
+    });
+  }, []);
+
+  // Parse markdown to HTML
+  const parseMarkdown = (markdown) => {
+    return marked.parse(markdown);
   };
 
-  // Parse MM:SS to seconds
-  const parseTime = (timeStr) => {
+  // Convert HH:MM:SS string to seconds (for video.js API)
+  const timeStringToSeconds = (timeStr) => {
     const parts = timeStr.split(':');
-    if (parts.length === 2) {
+    if (parts.length === 3) {
+      const hours = parseInt(parts[0], 10) || 0;
+      const mins = parseInt(parts[1], 10) || 0;
+      const secs = parseInt(parts[2], 10) || 0;
+      return hours * 3600 + mins * 60 + secs;
+    } else if (parts.length === 2) {
+      // Fallback for MM:SS format
       const mins = parseInt(parts[0], 10) || 0;
       const secs = parseInt(parts[1], 10) || 0;
       return mins * 60 + secs;
@@ -45,19 +58,48 @@ export default function Home() {
       player.markers.removeAll();
       player.markers.add(
         commentsList.map(comment => ({
-          time: comment.time,
+          time: timeStringToSeconds(comment.time),
           text: comment.text,
         }))
       );
+
+      // Inject parsed markdown HTML into tooltips and set width to match player
+      setTimeout(() => {
+        const playerElement = player.el();
+        const playerWidth = playerElement.offsetWidth;
+        const markers = playerElement.querySelectorAll('.vjs-marker');
+
+        markers.forEach((markerEl, index) => {
+          const tooltipOuter = markerEl.querySelector('.vjs-tip');
+          const tooltipInner = markerEl.querySelector('.vjs-tip-inner');
+
+          if (tooltipOuter) {
+            // Calculate marker position from left edge of player
+            const markerRect = markerEl.getBoundingClientRect();
+            const playerRect = playerElement.getBoundingClientRect();
+            const markerOffsetFromLeft = markerRect.left - playerRect.left;
+
+            // Set tooltip width to player width and position from left edge
+            tooltipOuter.style.width = `${playerWidth}px`;
+            tooltipOuter.style.left = `-${markerOffsetFromLeft}px`;
+            tooltipOuter.style.marginLeft = '0';
+          }
+
+          if (tooltipInner && commentsList[index]) {
+            const htmlContent = parseMarkdown(commentsList[index].text);
+            tooltipInner.innerHTML = htmlContent;
+          }
+        });
+      }, 100);
     }
   };
 
   // Handle timestamp change for a specific comment
   const handleTimeChange = (id, newTimeStr) => {
-    const newTime = parseTime(newTimeStr);
+    // Keep time as string in HH:MM:SS format
     setComments(prevComments => {
       const updated = prevComments.map(comment =>
-        comment.id === id ? { ...comment, time: newTime } : comment
+        comment.id === id ? { ...comment, time: newTimeStr } : comment
       );
       // Update markers after state change
       if (playerRef.current) {
@@ -68,9 +110,9 @@ export default function Home() {
   };
 
   // Handle clicking on a comment to seek to that time
-  const handleCommentClick = (time) => {
+  const handleCommentClick = (timeStr) => {
     if (playerRef.current) {
-      playerRef.current.currentTime(time);
+      playerRef.current.currentTime(timeStringToSeconds(timeStr));
       playerRef.current.play();
     }
   };
@@ -110,10 +152,39 @@ export default function Home() {
         console.log('Reached marker:', marker.text);
       },
       markers: comments.map(comment => ({
-        time: comment.time,
+        time: timeStringToSeconds(comment.time),
         text: comment.text,
       })),
     });
+
+    // Inject parsed markdown HTML into tooltips and set width to match player
+    setTimeout(() => {
+      const playerElement = player.el();
+      const playerWidth = playerElement.offsetWidth;
+      const markers = playerElement.querySelectorAll('.vjs-marker');
+      console.log('playerWidth:', playerWidth);
+      markers.forEach((markerEl, index) => {
+        const tooltipOuter = markerEl.querySelector('.vjs-tip');
+        const tooltipInner = markerEl.querySelector('.vjs-tip-inner');
+
+        if (tooltipOuter) {
+          // Calculate marker position from left edge of player
+          const markerRect = markerEl.getBoundingClientRect();
+          const playerRect = playerElement.getBoundingClientRect();
+          const markerOffsetFromLeft = markerRect.left - playerRect.left;
+
+          // Set tooltip width to player width and position from left edge
+          tooltipOuter.style.width = `${playerWidth}px`;
+          tooltipOuter.style.left = `-${markerOffsetFromLeft}px`;
+          tooltipOuter.style.marginLeft = '0';
+        }
+
+        if (tooltipInner && comments[index]) {
+          const htmlContent = parseMarkdown(comments[index].text);
+          tooltipInner.innerHTML = htmlContent;
+        }
+      });
+    }, 100);
 
     // Cleanup on unmount
     return () => {
@@ -148,7 +219,7 @@ export default function Home() {
           <div className={styles.comments}>
             <h3 className={styles.commentsHeader}>Comments & Timestamps</h3>
             <p className={styles.commentsHelp}>
-              Edit timestamps (MM:SS) to reposition markers. Click a comment to jump to that time.
+              Edit timestamps (HH:MM:SS) to reposition markers. Click a comment to jump to that time.
             </p>
             <div className={styles.commentsList}>
               {comments.map((comment) => (
@@ -159,16 +230,15 @@ export default function Home() {
                   <input
                     type="text"
                     className={styles.timeInput}
-                    value={formatTime(comment.time)}
+                    value={comment.time}
                     onChange={(e) => handleTimeChange(comment.id, e.target.value)}
                     onClick={(e) => e.stopPropagation()}
                   />
-                  <span
+                  <div
                     className={styles.commentText}
                     onClick={() => handleCommentClick(comment.time)}
-                  >
-                    {comment.text}
-                  </span>
+                    dangerouslySetInnerHTML={{ __html: parseMarkdown(comment.text) }}
+                  />
                 </div>
               ))}
             </div>
