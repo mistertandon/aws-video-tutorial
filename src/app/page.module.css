@@ -22,121 +22,130 @@
   display: flex;
   flex: 1;
   width: 100%;
-  max-width: 800px;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
   background-color: var(--foreground);
-  padding: 120px 60px;
 }
 
-.intro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 24px;
-}
-
-.intro h1 {
-  max-width: 320px;
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 48px;
-  letter-spacing: -2.4px;
-  text-wrap: balance;
-  color: var(--text-primary);
-}
-
-.intro p {
-  max-width: 440px;
-  font-size: 18px;
-  line-height: 32px;
-  text-wrap: balance;
-  color: var(--text-secondary);
-}
-
-.intro a {
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.ctas {
+.player_container{
+  width: 100%;
+  margin: 20px 20px;
   display: flex;
   flex-direction: row;
-  width: 100%;
-  max-width: 440px;
-  gap: 16px;
-  font-size: 14px;
+  align-items: center;
+
 }
 
-.ctas a {
+.player {
+  flex-basis: 65%;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 128px;
-  border: 1px solid transparent;
-  transition: 0.2s;
+  height: 100%;
+}
+
+/* Video.js player styling */
+.player :global(.video-js) {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-width: 1300px;
+  height: 100%;
+}
+
+/* Video.js controls styling */
+.player :global(.vjs-control-bar) {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+.player :global(.vjs-big-play-button) {
+  font-size: 3em;
+}
+
+/* Video.js markers tooltip styling */
+.player :global(.vjs-tip) {
+  width: 500px !important;
+  margin-left: 0% !important;
+  min-height: 50px !important;
+  height: auto !important;
+  bottom: 20px !important;
+  padding: 10px 12px !important;
+  font-size: 0.9rem !important;
+  line-height: 1.4 !important;
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  display: flex !important;
+  align-items: center !important;
+}
+
+.player :global(.vjs-tip-inner) {
+  width: 100% !important;
+}
+
+.comments {
+  flex-basis: 35%;
+  overflow-y: auto;
+  padding: 20px;
+  border-left: 1px solid #e0e0e0;
+  max-height: 100vh;
+}
+
+.commentsHeader {
+  margin: 0 0 8px 0;
+  font-size: 1.1rem;
+  color: var(--text-primary);
+}
+
+.commentsHelp {
+  margin: 0 0 16px 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.commentsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.commentItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  background-color: var(--background);
+  border-radius: 6px;
+  transition: background-color 0.2s;
+}
+
+.commentItem:hover {
+  background-color: var(--button-secondary-hover);
+}
+
+.timeInput {
+  width: 60px;
+  padding: 6px 8px;
+  font-family: var(--font-geist-mono);
+  font-size: 0.9rem;
+  text-align: center;
+  border: 1px solid var(--button-secondary-border);
+  border-radius: 4px;
+  background-color: var(--foreground);
+  color: var(--text-primary);
+}
+
+.timeInput:focus {
+  outline: none;
+  border-color: #ff5722;
+}
+
+.commentText {
+  flex: 1;
+  font-size: 0.95rem;
+  color: var(--text-primary);
   cursor: pointer;
-  width: fit-content;
-  font-weight: 500;
 }
 
-a.primary {
-  background: var(--text-primary);
-  color: var(--background);
-  gap: 8px;
-}
-
-a.secondary {
-  border-color: var(--button-secondary-border);
-}
-
-/* Enable hover only on non-touch devices */
-@media (hover: hover) and (pointer: fine) {
-  a.primary:hover {
-    background: var(--button-primary-hover);
-    border-color: transparent;
-  }
-
-  a.secondary:hover {
-    background: var(--button-secondary-hover);
-    border-color: transparent;
-  }
-}
-
-@media (max-width: 600px) {
-  .main {
-    padding: 48px 24px;
-  }
-
-  .intro {
-    gap: 16px;
-  }
-
-  .intro h1 {
-    font-size: 32px;
-    line-height: 40px;
-    letter-spacing: -1.92px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .logo {
-    filter: invert();
-  }
-
-  .page {
-    --background: #000;
-    --foreground: #000;
-
-    --text-primary: #ededed;
-    --text-secondary: #999;
-
-    --button-primary-hover: #ccc;
-    --button-secondary-hover: #1a1a1a;
-    --button-secondary-border: #1a1a1a;
-  }
+.commentText:hover {
+  color: #ff5722;
 }
